@@ -1,62 +1,73 @@
 'use client';
 
+import { useChat } from '@ai-sdk/react';
 import { useState } from 'react';
 
-export default function BasicExample() {
-  const [prompt, setPrompt] = useState('');
-  const [response, setResponse] = useState('');
-  const [isLoading, setIsLoading] = useState(false);
-
+export default function Chat() {
+  const [input, setInput] = useState('');
+  const { messages, sendMessage } = useChat();
 
 
   return (
-    <div className="max-w-2xl mx-auto p-8">
-      <h1 className="text-3xl font-bold mb-2">Basic Text Generation</h1>
-      <p className="text-gray-600 mb-8">
-        Notice how you wait for the complete response
-      </p>
-      
-      <div className="bg-white border rounded-lg p-6 space-y-4">
-        <div>
-          <label className="block text-sm font-medium mb-2">
-            Enter your prompt:
-          </label>
-          <textarea
-            className="w-full p-3 border rounded-lg"
-            rows={4}
-            value={prompt}
-            onChange={(e) => setPrompt(e.target.value)}
-            placeholder="e.g., Explain quantum computing in simple terms..."
-          />
-        </div>
-        
-        <button
-          // onClick={generateText}
-          disabled={isLoading || !prompt.trim()}
-          className="w-full px-4 py-3 bg-rose-500 text-white rounded-lg hover:bg-rose-600 disabled:opacity-50"
-        >
-          {isLoading ? 'Generating...' : 'Generate Text'}
-        </button>
-        
-        {response && (
-          <div className="mt-6">
-            <label className="block text-sm font-medium mb-2">
-              AI Response:
-            </label>
-            <div className="p-4 bg-gray-50 border rounded-lg whitespace-pre-wrap mb-4">
-              {response}
-            </div>
-          </div>
-        )}
+    <div className="flex flex-col h-screen">
+      {/* Header */}
+      <div className="text-center py-6 border-b">
+        <h1 className="text-3xl font-bold mb-2">AI SDK v5 Chat</h1>
+        <p className="text-gray-600">Streaming chat example</p>
       </div>
-      
-      <div className="mt-8 p-4 bg-yellow-50 border border-yellow-200 rounded-lg">
-        <h3 className="font-semibold text-yellow-800 mb-2">Try these prompts:</h3>
-        <ul className="text-sm text-yellow-700 space-y-1">
-          <li>• "Explain artificial intelligence in 3 sentences"</li>
-          <li>• "Write a haiku about programming"</li>
-          <li>• "List 5 benefits of renewable energy"</li>
-        </ul>
+
+      {/* Messages */}
+      <div className="flex-1 overflow-y-auto p-6">
+        <div className="max-w-4xl mx-auto space-y-4">
+          {messages.map(message => (
+            <div
+              key={message.id}
+              className={`flex ${message.role === 'user' ? 'justify-end' : 'justify-start'}`}
+            >
+              <div
+                className={`max-w-md px-4 py-3 rounded-lg ${
+                  message.role === 'user'
+                    ? 'bg-rose-500 text-white'
+                    : 'bg-gray-100 text-gray-900'
+                }`}
+              > 
+                {message.parts.map((part, i) => {
+                  switch (part.type) {
+                    case 'text':
+                      return <div key={i} className="whitespace-pre-wrap">{part.text}</div>;
+                  }
+                })}
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      {/* Fixed Input at Bottom */}
+      <div className="border-t bg-white p-4">
+        <form
+          onSubmit={e => {
+            e.preventDefault();
+            sendMessage({ text: input });
+            setInput('');
+          }}
+          className="max-w-4xl mx-auto"
+        >
+          <div className="flex space-x-2">
+            <input
+              className="flex-1 p-3 border rounded-lg"
+              value={input}
+              placeholder="Say something..."
+              onChange={e => setInput(e.target.value)}
+            />
+            <button
+              type="submit"
+              className="px-4 py-3 bg-rose-500 text-white rounded-lg hover:bg-rose-600"
+            >
+              Send
+            </button>
+          </div>
+        </form>
       </div>
     </div>
   );
